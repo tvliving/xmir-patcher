@@ -77,3 +77,25 @@ non-empty key files are restored on boot.
 
 Only use this on a router you own or are explicitly authorized to modify.
 Enabling SSH may void the warranty.
+
+## 中文菜单
+
+菜单默认显示中文，菜单编号和流程与英文版完全一致。Windows 的 `run.bat` 与
+`!START.bat` 已切换到 UTF-8 代码页并设置 Python UTF-8 模式；Linux / macOS
+直接运行 `./run.sh` 即可。
+
+如需恢复英文菜单，在启动前设置环境变量 `XMIR_LANG=en`：
+
+```
+:: Windows CMD
+set XMIR_LANG=en
+run.bat
+```
+
+```
+# Linux / macOS
+XMIR_LANG=en ./run.sh
+```
+
+常用入口：主菜单 `2` 连接设备、`8` 其他功能；扩展菜单 `10`~`13` 为新固件
+SSH 解锁 / 验证 / 重装固化 / 卸载固化。
