@@ -7,6 +7,8 @@ import os
 
 import sys
 
+import getpass
+
 import subprocess
 
 
@@ -63,6 +65,9 @@ STRINGS = {
     'prompt_ip': '请输入设备 IP 地址：',
     'prompt_select': '请选择：',
     'prompt_choice': '请输入选项：',
+    'prompt_webpwd': '路由器 WEB 后台密码（不回显）：',
+    'prompt_webpwd_optional': '输入 WEB 后台密码做深度体检（直接回车仅快速检查，不回显）：',
+    'm2_hint': '   提示：10/12/13 需输入 WEB 后台密码；11 直接回车只快速检查，输入密码做 7 项深度体检。',
   },
   'en': {
     'title': 'Xiaomi MiR Patcher {}',
@@ -94,6 +99,9 @@ STRINGS = {
     'prompt_ip': 'Enter device IP-address: ',
     'prompt_select': 'Select: ',
     'prompt_choice': 'Choice: ',
+    'prompt_webpwd': 'Router WEB admin password (no echo): ',
+    'prompt_webpwd_optional': 'Enter WEB admin password for deep check (press Enter for quick check only): ',
+    'm2_hint': '   Hint: 10/12/13 require WEB password; 11 does a quick check on Enter, deep check with password.',
   },
 }
 
@@ -111,6 +119,40 @@ def tr(key, *args):
     return text.format(*args)
 
   return text
+
+
+# 子进程环境变量：只在 10-13 需要后台密码时临时设置，不写入磁盘。
+_child_env = None
+
+
+def _set_child_password(pwd):
+
+  global _child_env
+
+  if pwd:
+
+    env = os.environ.copy()
+
+    env['MIWIFI_PASSWORD'] = pwd
+
+    _child_env = env
+
+  else:
+
+    _child_env = None
+
+
+def ask_web_password(optional = False):
+
+  prompt = tr('prompt_webpwd_optional') if optional else tr('prompt_webpwd')
+
+  try:
+
+    return getpass.getpass(prompt)
+
+  except Exception:
+
+    return input(prompt)
 
 
 gw = gateway.Gateway(detect_device = False, detect_ssh = False)
@@ -220,6 +262,10 @@ def menu2_show():
 
   print(tr('m2_return'))
 
+  print('')
+
+  print(tr('m2_hint'))
+
 
 
 def menu2_process(id):
@@ -246,13 +292,29 @@ def menu2_process(id):
 
   if id == 9: return "reboot.py"
 
-  if id == 10: return [ "miwifi_ssh_unlock.py", "--yes" ]
+  if id == 10:
 
-  if id == 11: return [ "miwifi_ssh_unlock.py", "--verify", "--yes" ]
+    _set_child_password(ask_web_password())
 
-  if id == 12: return [ "miwifi_ssh_unlock.py", "--persist-only", "--yes" ]
+    return [ "miwifi_ssh_unlock.py", "--ip", gw.ip_addr, "--yes" ]
 
-  if id == 13: return [ "miwifi_ssh_unlock.py", "--rollback", "--yes" ]
+  if id == 11:
+
+    _set_child_password(ask_web_password(optional = True))
+
+    return [ "miwifi_ssh_unlock.py", "--ip", gw.ip_addr, "--verify", "--yes" ]
+
+  if id == 12:
+
+    _set_child_password(ask_web_password())
+
+    return [ "miwifi_ssh_unlock.py", "--ip", gw.ip_addr, "--persist-only", "--yes" ]
+
+  if id == 13:
+
+    _set_child_password(ask_web_password())
+
+    return [ "miwifi_ssh_unlock.py", "--ip", gw.ip_addr, "--rollback", "--yes" ]
 
   if id == 0: return "__menu1" 
 
@@ -277,6 +339,10 @@ def menu_show(level):
 
 
 def menu_process(level, id):
+
+  global _child_env
+
+  _child_env = None
 
   if level == 1:
 
@@ -342,11 +408,11 @@ def menu():
 
     if isinstance(cmd, str):
 
-      result = subprocess.run([sys.executable, cmd])
+      result = subprocess.run([sys.executable, cmd], env = _child_env)
 
     else:  
 
-      result = subprocess.run([sys.executable] + cmd)
+      result = subprocess.run([sys.executable] + cmd, env = _child_env)
 
 
 
