@@ -48,6 +48,7 @@ STRINGS = {
     'm1_firmware': ' 7 - 刷入固件（来自“firmware”目录）',
     'm1_other': ' 8 - {{{ 其他功能 }}}',
     'm1_reboot': ' 9 - [[ 重启设备 ]]',
+    'm1_install_deps': ' 21- 安装/更新依赖（pip install -r requirements.txt）',
     'm1_exit': ' 0 - 退出',
     'm2_ip': ' 1 - 设置 IP 地址（当前：{}）',
     'm2_passwd': ' 2 - 修改 root 密码',
@@ -84,6 +85,7 @@ STRINGS = {
     'm1_firmware': ' 7 - Install firmware (from directory "firmware")',
     'm1_other': ' 8 - {{{ Other functions }}}',
     'm1_reboot': ' 9 - [[ Reboot device ]]',
+    'm1_install_deps': ' 21- Install/update dependencies (pip install -r requirements.txt)',
     'm1_exit': ' 0 - Exit',
     'm2_ip': ' 1 - Set IP-address (current value: {})',
     'm2_passwd': ' 2 - Change root password',
@@ -202,6 +204,8 @@ def menu1_show():
 
   print(tr('m1_reboot'))
 
+  print(tr('m1_install_deps'))
+
   print(tr('m1_exit'))
 
 
@@ -231,6 +235,8 @@ def menu1_process(id):
   if id == 8: return "__menu2"
 
   if id == 9: return "reboot.py"
+
+  if id == 21: return "install_deps.py"
 
   if id == 0: sys.exit(0)
 
