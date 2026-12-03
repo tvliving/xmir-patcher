@@ -31,13 +31,13 @@ with gw.api_request("API/xqsystem/get_icon", stream = True, timeout = 5) as resp
     try:
         resp.raise_for_status()
     except:
-        raise ExploitNotWorked('Exploit "get_icon" not working!!! (API not founded)')
+        raise ExploitNotWorked('Exploit "get_icon" not working!!! (API not found)')
     for chunk in resp.iter_content(chunk_size = 8192): 
         if chunk.startswith(b'\x89PNG'):
             api_get_icon_status = 1
 
 if api_get_icon_status <= 0:
-    raise ExploitNotWorked('Exploit "get_icon" not working!!! (api not founded)')
+    raise ExploitNotWorked('Exploit "get_icon" not working!!! (api not found)')
 
 
 import hashlib
@@ -102,7 +102,7 @@ if os.name == 'nt':
     rule_name = gen_rule_name(srv_fw_rule, rule_app)
     txt = get_firewall_rule(rule_name)
     if not txt or f' {rule_name}\n' not in txt:
-        print('WARN: Firewall rule for XMiR-Patcher not founded!')
+        print('WARN: Firewall rule for XMiR-Patcher not found!')
         print('INFO: Try add new rule to Windows Firewall...')
         add_firewall_rule(rule_name, rule_app)
         time.sleep(0.5)

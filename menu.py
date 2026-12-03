@@ -61,6 +61,7 @@ STRINGS = {
     'm2_ssh_verify': ' 11 - 验证 SSH 持久化（新固件）',
     'm2_ssh_reinstall': ' 12 - 重装 SSH 持久化（新固件）',
     'm2_ssh_uninstall': ' 13 - 卸载 SSH 持久化（新固件）',
+    'm2_reset_password': ' 14 - 重置 root 密码（忘记密码，SSH/TELNET）',
     'm2_return': ' 0 - 返回主菜单',
     'prompt_ip': '请输入设备 IP 地址：',
     'prompt_select': '请选择：',
@@ -95,6 +96,7 @@ STRINGS = {
     'm2_ssh_verify': ' 11 - Verify SSH persistence (new firmware)',
     'm2_ssh_reinstall': ' 12 - Reinstall SSH persistence (new firmware)',
     'm2_ssh_uninstall': ' 13 - Uninstall SSH persistence (new firmware)',
+    'm2_reset_password': ' 14 - Reset root password (forgotten, SSH/TELNET)',
     'm2_return': ' 0 - Return to main menu',
     'prompt_ip': 'Enter device IP-address: ',
     'prompt_select': 'Select: ',
@@ -260,6 +262,8 @@ def menu2_show():
 
   print(tr('m2_ssh_uninstall'))
 
+  print(tr('m2_reset_password'))
+
   print(tr('m2_return'))
 
   print('')
@@ -315,6 +319,8 @@ def menu2_process(id):
     _set_child_password(ask_web_password())
 
     return [ "miwifi_ssh_unlock.py", "--ip", gw.ip_addr, "--rollback", "--yes" ]
+
+  if id == 14: return "reset_password.py"
 
   if id == 0: return "__menu1" 
 
