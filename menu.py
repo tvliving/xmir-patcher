@@ -3,13 +3,11 @@
 # -*- coding: utf-8 -*-
 
 
-
 import os
 
 import sys
 
 import subprocess
-
 
 
 import xmir_base
@@ -19,11 +17,103 @@ import gateway
 from gateway import die
 
 
+# 让菜单在非 UTF-8 终端环境下也能输出中文（Windows 启动脚本会切换到 UTF-8 代码页）。
+try:
+  for _stream in (sys.stdout, sys.stderr, sys.stdin):
+    if hasattr(_stream, 'reconfigure'):
+      _stream.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+  pass
 
+
+# 默认中文；如需英文菜单：XMIR_LANG=en
+LANG = os.environ.get('XMIR_LANG', 'zh').strip().lower()
+if LANG not in ('zh', 'en'):
+  LANG = 'zh'
+
+
+STRINGS = {
+  'zh': {
+    'title': '小米路由器补丁工具（XMiR-Patcher）{}',
+    'extended': '（扩展功能）',
+    'm1_ip': ' 1 - 设置 IP 地址（当前：{}）',
+    'm1_connect': ' 2 - 连接设备（安装解锁程序）',
+    'm1_info': ' 3 - 读取设备完整信息',
+    'm1_backup': ' 4 - 创建完整备份',
+    'm1_lang_install': ' 5 - 安装英文/俄文语言包',
+    'm1_ssh': ' 6 - 安装永久 SSH',
+    'm1_firmware': ' 7 - 刷入固件（来自“firmware”目录）',
+    'm1_other': ' 8 - {{{ 其他功能 }}}',
+    'm1_reboot': ' 9 - [[ 重启设备 ]]',
+    'm1_exit': ' 0 - 退出',
+    'm2_ip': ' 1 - 设置 IP 地址（当前：{}）',
+    'm2_passwd': ' 2 - 修改 root 密码',
+    'm2_dmesg': ' 3 - 读取 dmesg 与 syslog',
+    'm2_backup_part': ' 4 - 备份指定分区',
+    'm2_lang_uninstall': ' 5 - 卸载英文/俄文语言包',
+    'm2_boot': ' 6 - 设置内核启动地址',
+    'm2_breed': ' 7 - 安装 Breed 引导程序',
+    'm2_test': ' 8 - __测试__',
+    'm2_reboot': ' 9 - [[ 重启设备 ]]',
+    'm2_ssh_unlock': ' 10 - 新固件 SSH 解锁（set_global_enable）',
+    'm2_ssh_verify': ' 11 - 验证 SSH 持久化（新固件）',
+    'm2_ssh_reinstall': ' 12 - 重装 SSH 持久化（新固件）',
+    'm2_ssh_uninstall': ' 13 - 卸载 SSH 持久化（新固件）',
+    'm2_return': ' 0 - 返回主菜单',
+    'prompt_ip': '请输入设备 IP 地址：',
+    'prompt_select': '请选择：',
+    'prompt_choice': '请输入选项：',
+  },
+  'en': {
+    'title': 'Xiaomi MiR Patcher {}',
+    'extended': '(extended functions)',
+    'm1_ip': ' 1 - Set IP-address (current value: {})',
+    'm1_connect': ' 2 - Connect to device (install exploit)',
+    'm1_info': ' 3 - Read full device info',
+    'm1_backup': ' 4 - Create full backup',
+    'm1_lang_install': ' 5 - Install EN/RU languages',
+    'm1_ssh': ' 6 - Install permanent SSH',
+    'm1_firmware': ' 7 - Install firmware (from directory "firmware")',
+    'm1_other': ' 8 - {{{ Other functions }}}',
+    'm1_reboot': ' 9 - [[ Reboot device ]]',
+    'm1_exit': ' 0 - Exit',
+    'm2_ip': ' 1 - Set IP-address (current value: {})',
+    'm2_passwd': ' 2 - Change root password',
+    'm2_dmesg': ' 3 - Read dmesg and syslog',
+    'm2_backup_part': ' 4 - Create a backup of the specified partition',
+    'm2_lang_uninstall': ' 5 - Uninstall EN/RU languages',
+    'm2_boot': ' 6 - Set kernel boot address',
+    'm2_breed': ' 7 - Install Breed bootloader',
+    'm2_test': ' 8 - __test__',
+    'm2_reboot': ' 9 - [[ Reboot device ]]',
+    'm2_ssh_unlock': ' 10 - New firmware SSH unlock (set_global_enable)',
+    'm2_ssh_verify': ' 11 - Verify SSH persistence (new firmware)',
+    'm2_ssh_reinstall': ' 12 - Reinstall SSH persistence (new firmware)',
+    'm2_ssh_uninstall': ' 13 - Uninstall SSH persistence (new firmware)',
+    'm2_return': ' 0 - Return to main menu',
+    'prompt_ip': 'Enter device IP-address: ',
+    'prompt_select': 'Select: ',
+    'prompt_choice': 'Choice: ',
+  },
+}
+
+
+def tr(key, *args):
+
+  text = STRINGS.get(LANG, STRINGS['zh']).get(key)
+
+  if text is None:
+
+    text = STRINGS['en'].get(key, key)
+
+  if args:
+
+    return text.format(*args)
+
+  return text
 
 
 gw = gateway.Gateway(detect_device = False, detect_ssh = False)
-
 
 
 def get_header(delim, suffix = ''):
@@ -32,7 +122,7 @@ def get_header(delim, suffix = ''):
 
   header += '\n'
 
-  header += 'Xiaomi MiR Patcher {} \n'.format(suffix)
+  header += tr('title', suffix) + '\n'
 
   header += '\n'
 
@@ -46,25 +136,25 @@ def menu1_show():
 
   print(get_header('='))
 
-  print(' 1 - Set IP-address (current value: {})'.format(gw.ip_addr))
+  print(tr('m1_ip', gw.ip_addr))
 
-  print(' 2 - Connect to device (install exploit)')
+  print(tr('m1_connect'))
 
-  print(' 3 - Read full device info')
+  print(tr('m1_info'))
 
-  print(' 4 - Create full backup')
+  print(tr('m1_backup'))
 
-  print(' 5 - Install EN/RU languages')
+  print(tr('m1_lang_install'))
 
-  print(' 6 - Install permanent SSH')
+  print(tr('m1_ssh'))
 
-  print(' 7 - Install firmware (from directory "firmware")')
+  print(tr('m1_firmware'))
 
-  print(' 8 - {{{ Other functions }}}')
+  print(tr('m1_other'))
 
-  print(' 9 - [[ Reboot device ]]')
+  print(tr('m1_reboot'))
 
-  print(' 0 - Exit')
+  print(tr('m1_exit'))
 
 
 
@@ -72,7 +162,7 @@ def menu1_process(id):
 
   if id == 1: 
 
-    ip_addr = input("Enter device IP-address: ")
+    ip_addr = input(tr('prompt_ip'))
 
     return [ "gateway.py", ip_addr ]
 
@@ -100,35 +190,35 @@ def menu1_process(id):
 
 def menu2_show():
 
-  print(get_header('-', '(extended functions)'))
+  print(get_header('-', tr('extended')))
 
-  print(' 1 - Set IP-address (current value: {})'.format(gw.ip_addr))
+  print(tr('m2_ip', gw.ip_addr))
 
-  print(' 2 - Change root password')
+  print(tr('m2_passwd'))
 
-  print(' 3 - Read dmesg and syslog')
+  print(tr('m2_dmesg'))
 
-  print(' 4 - Create a backup of the specified partition')
+  print(tr('m2_backup_part'))
 
-  print(' 5 - Uninstall EN/RU languages')
+  print(tr('m2_lang_uninstall'))
 
-  print(' 6 - Set kernel boot address')
+  print(tr('m2_boot'))
 
-  print(' 7 - Install Breed bootloader')
+  print(tr('m2_breed'))
 
-  print(' 8 - __test__')
+  print(tr('m2_test'))
 
-  print(' 9 - [[ Reboot device ]]')
+  print(tr('m2_reboot'))
 
-  print(' 10 - New firmware SSH unlock (set_global_enable)')
+  print(tr('m2_ssh_unlock'))
 
-  print(' 11 - Verify SSH persistence (new firmware)')
+  print(tr('m2_ssh_verify'))
 
-  print(' 12 - Reinstall SSH persistence (new firmware)')
+  print(tr('m2_ssh_reinstall'))
 
-  print(' 13 - Uninstall SSH persistence (new firmware)')
+  print(tr('m2_ssh_uninstall'))
 
-  print(' 0 - Return to main menu')
+  print(tr('m2_return'))
 
 
 
@@ -136,7 +226,7 @@ def menu2_process(id):
 
   if id == 1:
 
-    ip_addr = input("Enter device IP-address: ")
+    ip_addr = input(tr('prompt_ip'))
 
     return [ "gateway.py", ip_addr ]
 
@@ -176,13 +266,13 @@ def menu_show(level):
 
     menu1_show()
 
-    return 'Select: '
+    return tr('prompt_select')
 
   else:
 
     menu2_show()
 
-    return 'Choice: '
+    return tr('prompt_choice')
 
 
 
@@ -262,9 +352,5 @@ def menu():
 
 
 
+
 menu()
-
-
-
-
-
