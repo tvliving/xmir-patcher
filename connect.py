@@ -57,6 +57,7 @@ if True:
         print(f'hackCheck version =', hackCheck)
 
     exp_modules = [
+        'connect8',  # device_security/set_global_enable (new MiWiFi firmware)
         'connect6',  # arn_switch/start_binding
         'connect5',  # smartcontroller
         'connect7',  # get_icon
