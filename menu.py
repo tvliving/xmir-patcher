@@ -40,6 +40,7 @@ STRINGS = {
     'extended': '（扩展功能）',
     'm1_ip': ' 1 - 设置 IP 地址（当前：{}）',
     'm1_connect': ' 2 - 连接设备（安装解锁程序）',
+    'm1_check_connect': ' 22- 检查连接（SSH/Telnet/Web/SimpleDocker）',
     'm1_info': ' 3 - 读取设备完整信息',
     'm1_backup': ' 4 - 创建完整备份',
     'm1_lang_install': ' 5 - 安装英文/俄文语言包',
@@ -75,6 +76,7 @@ STRINGS = {
     'extended': '(extended functions)',
     'm1_ip': ' 1 - Set IP-address (current value: {})',
     'm1_connect': ' 2 - Connect to device (install exploit)',
+    'm1_check_connect': ' 22- Check connection (SSH/Telnet/Web/SimpleDocker)',
     'm1_info': ' 3 - Read full device info',
     'm1_backup': ' 4 - Create full backup',
     'm1_lang_install': ' 5 - Install EN/RU languages',
@@ -184,6 +186,8 @@ def menu1_show():
 
   print(tr('m1_connect'))
 
+  print(tr('m1_check_connect'))
+
   print(tr('m1_info'))
 
   print(tr('m1_backup'))
@@ -211,6 +215,8 @@ def menu1_process(id):
     return [ "gateway.py", ip_addr ]
 
   if id == 2: return "connect.py"
+
+  if id == 22: return "check_connect.py"
 
   if id == 3: return "read_info.py"
 

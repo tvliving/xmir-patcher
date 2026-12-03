@@ -58,6 +58,7 @@ if True:
 
     exp_modules = [
         'connect8',  # device_security/set_global_enable (new MiWiFi firmware)
+        'connect9',  # SimpleDocker cgroup escape (hackCheck=3, BE7000 1.1.38+)
         'connect6',  # arn_switch/start_binding
         'connect5',  # smartcontroller
         'connect7',  # get_icon
